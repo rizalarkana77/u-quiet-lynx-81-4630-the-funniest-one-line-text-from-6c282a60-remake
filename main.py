@@ -1,38 +1,44 @@
 #!/usr/bin/env python3
-"""The Funniest One-Line Text From Your Cat at 3 A.M. — make.fun remake.
+"""Moth-in-the-shoe: a 3 A.M. cat text, in three worsening beats.
 
-The joke escalates in three beats, each worse than the last: the cat
-caught the moth (good news), stored it in your shoe (bad news), and
-forgot which shoe (worse news) — then wishes you a good night as if
-it had done you a favour. Specific, visual, and smug — exactly how a
-cat that thinks it helped would text at 3 A.M.
+Beat one sounds like a favour. Beat two reveals where the favour was
+stored. Beat three admits the storage location is now a guessing game
+for whoever puts shoes on in the morning. The sign-off stays cheerful
+anyway, because remorse is not a cat feature.
 """
 
-import os
+from os import environ
 from pathlib import Path
 
-LINE = (
+TEXT = (
     "good news: i caught the moth. bad news: it's in your shoe. "
     "worse news: i forgot which shoe. sleep tight"
 )
+MAX_CHARS = 120
 
 
-def validate(line: str) -> None:
-    """Enforce the competition gate: exactly one line, 1-120 characters."""
-    if not line.strip():
-        raise ValueError("entry must not be empty")
-    if "\n" in line or "\r" in line:
-        raise ValueError("entry must be exactly one line")
-    if len(line) > 120:
-        raise ValueError(f"entry is {len(line)} characters, max is 120")
+def gate_check(text):
+    """Reject anything the judges would never see: blank, split, long."""
+    problems = []
+    if not text.strip():
+        problems.append("blank entry")
+    if "\n" in text or "\r" in text:
+        problems.append("more than one line")
+    if len(text) > MAX_CHARS:
+        problems.append(f"{len(text)} chars, limit {MAX_CHARS}")
+    if problems:
+        raise SystemExit("gate failed: " + "; ".join(problems))
 
 
-def main() -> None:
-    validate(LINE)
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+def emit(text):
+    """Drop the finished line where the harness expects to find it."""
+    folder = Path(environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / "entry.txt"
+    target.write_bytes((text + "\n").encode("utf-8"))
+    return target
 
 
 if __name__ == "__main__":
-    main()
+    gate_check(TEXT)
+    emit(TEXT)
